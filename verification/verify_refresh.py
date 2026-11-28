@@ -89,7 +89,7 @@ def control(xml, desc):
 
 def frame():
     out = run("shell", "dumpsys", "window", "windows")
-    pat = (r"Window\{[^}]* u0 com\.chatgpt\.app\},\s*\[type=2038\].*?"
+    pat = (r"Window\{[^}]* u0 com\.chatgpt\.fast\},\s*\[type=2038\].*?"
            r"frame=\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
     m = re.search(pat, out, re.S)
     return tuple(map(int, m.groups())) if m else None
@@ -195,7 +195,7 @@ check("overlay tap logs manual refresh",
 check("overlay refresh does not expand or reload from saved URL",
       not logs("expand to full chat")
       and len(logs("DIAG loadLastUrl")) == load_before
-      and not logs("overlay snapshot applied"),
+      and not logs("snapshot applied for "),
       "loadLastUrl %d->%d" % (load_before, len(logs("DIAG loadLastUrl"))))
 reloaded_overlay = wait_until(lambda: len(logs("finished ")) > finished_before + 1)
 check("overlay refresh page finished", reloaded_overlay,

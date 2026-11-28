@@ -24,7 +24,7 @@ def run(*args):
 
 def frame():
     out = run("shell", "dumpsys", "window", "windows")
-    pat = r"Window\{[^}]* u0 com\.chatgpt\.app\},\s*\[type=2038\].*?frame=\[(\d+),(\d+)\]\[(\d+),(\d+)\]"
+    pat = r"Window\{[^}]* u0 com\.chatgpt\.fast\},\s*\[type=2038\].*?frame=\[(\d+),(\d+)\]\[(\d+),(\d+)\]"
     m = re.search(pat, out, re.S)
     return tuple(map(int, m.groups())) if m else None
 

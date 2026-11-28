@@ -10,7 +10,7 @@ with a floating, resizable overlay and manual refresh.
 Signed APK, SHA256:
 
 ```
-62b93fb30a9199020cf4f5e4cfde165c04435640f4ef66eb36d7e8cc4937d770
+9b2c3fb03fdb2bf1cdbb08c200dee21c5e0c3d96bb75606291b7778a8c0a055d
 ```
 
 The same hash is recorded in `SHA256SUMS`.
@@ -71,7 +71,7 @@ self-signed debug key, not a publishing key.
 ## Verification
 
 ```sh
-python3 tests/check_sources.py          # static guards: 105/105
+python3 tests/check_sources.py          # static guards: 108/108
 bash build.sh                           # signed APK build and apksigner verification
 ```
 

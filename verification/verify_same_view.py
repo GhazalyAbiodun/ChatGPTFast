@@ -46,7 +46,7 @@ def frames_all():
     out = run("shell", "dumpsys", "window", "windows")
     # Overlay window title is bare "u0 com.chatgpt.fast}, [type=2038]".
     # MainActivity's title has a slash component and must not match.
-    pat = r"Window\{[^}]* u0 com\.chatgpt\.app\},\s*\[type=2038\].*?frame=\[(\d+),(\d+)\]\[(\d+),(\d+)\]"
+    pat = r"Window\{[^}]* u0 com\.chatgpt\.fast\},\s*\[type=2038\].*?frame=\[(\d+),(\d+)\]\[(\d+),(\d+)\]"
     return [tuple(map(int, m)) for m in re.findall(pat, out, re.S)]
 
 
@@ -134,7 +134,7 @@ check("live WebView adopted by overlay", bool(logs("overlay adopted live WebView
 # Page-finish events can arrive naturally from ChatGPT's own in-page
 # navigation; the regressions we care about are loadLastUrl and the old restore.
 check("no new ChatGPT load on overlay open",
-      not logs("DIAG loadLastUrl") and not logs("overlay snapshot applied"),
+      not logs("DIAG loadLastUrl") and not logs("snapshot applied for "),
       "loadLastUrl=%d finished=%d (before %d/%d)"
       % (len(logs("DIAG loadLastUrl")), len(logs("finished ")),
          load_before, finished_before))
@@ -161,7 +161,7 @@ check("same WebView reattached", bool(logs("DIAG reattached live WebView from ov
 check("no reload on expand",
       not logs("DIAG loadLastUrl")
       and not logs("DIAG synced full screen to overlay chat")
-      and not logs("overlay snapshot applied"),
+      and not logs("snapshot applied for "),
       "loadLastUrl=%d (before %d)" % (len(logs("DIAG loadLastUrl")), load_before))
 check("overlay service stopped",
       "OverlayService" not in run("shell", "dumpsys", "activity", "services",
@@ -198,7 +198,7 @@ if b2:
         check("bubble tap restores", bool(logs("bubble tap - restoring overlay")),
               str(logs("bubble tap - restoring overlay")[-1:]))
 check("no reload during bubble cycle",
-      not logs("DIAG loadLastUrl") and not logs("overlay snapshot applied"))
+      not logs("DIAG loadLastUrl") and not logs("snapshot applied for "))
 
 failed = [n for n, ok in RESULTS if not ok]
 print("SUMMARY: %d/%d passed" % (len(RESULTS) - len(failed), len(RESULTS)), flush=True)

@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
     private static final String STATE_KEY = "chatgpt_fast_webview";
     private static final String JS_SNAPSHOT_KEY = "chatgpt_fast_page_snapshot:";
     private static final int BORDER_COLOR = Color.rgb(160, 174, 192);
-    private static final int BRAND_COLOR = Color.rgb(255, 255, 255);
+    private static final int BRAND_COLOR = Color.rgb(19, 23, 34);
     private static final int BORDER_WIDTH_DP = 2;
     /* Short splash fallback: a stalled ChatGPT request must not hold the app open. */
     private static final int SPLASH_FALLBACK_MS = 1200;

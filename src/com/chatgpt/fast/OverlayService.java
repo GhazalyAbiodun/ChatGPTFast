@@ -50,6 +50,7 @@ public class OverlayService extends Service {
     private static final String CHANNEL_ID = "chatgpt_fast_overlay";
     private static final int NOTIFICATION_ID = 1003;
     private static final String ACTION_CLOSE = "com.chatgpt.fast.CLOSE_OVERLAY";
+    private static final String ACTION_EXPAND = "com.chatgpt.fast.EXPAND_OVERLAY";
     /* Compact, icon-sized collapsed state. */
     private static final int BUBBLE_DP = 28;
     private static final int MIN_SIZE_DP = 48;
@@ -58,7 +59,7 @@ public class OverlayService extends Service {
     private static final int FIT_COMPACT_DP = 120;
     /* Mid-tone outline: darker than light wallpapers, lighter than dark ones. */
     private static final int BORDER_COLOR = Color.rgb(160, 174, 192);
-    private static final int BRAND_COLOR = Color.rgb(255, 255, 255);
+    private static final int BRAND_COLOR = Color.rgb(19, 23, 34);
     private static final int BORDER_WIDTH_DP = 2;
     private static final int WINDOW_RADIUS_DP = 12;
     private static final int CONTROL_RADIUS_DP = 9;
@@ -158,6 +159,8 @@ public class OverlayService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_CLOSE.equals(intent.getAction())) {
             closeOverlay();
+        } else if (intent != null && ACTION_EXPAND.equals(intent.getAction())) {
+            expandToFullScreen();
         }
         return START_STICKY;
     }
@@ -998,10 +1001,9 @@ public class OverlayService extends Service {
             pendingFlags |= PendingIntent.FLAG_IMMUTABLE;
         }
 
-        Intent full = new Intent(this, MainActivity.class);
-        full.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP
-                | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-        PendingIntent fullIntent = PendingIntent.getActivity(this, 1, full, pendingFlags);
+        Intent expandIntent = new Intent(this, OverlayService.class);
+        expandIntent.setAction(ACTION_EXPAND);
+        PendingIntent fullIntent = PendingIntent.getService(this, 1, expandIntent, pendingFlags);
         Intent closeIntent = new Intent(this, OverlayService.class);
         closeIntent.setAction(ACTION_CLOSE);
         PendingIntent closePending = PendingIntent.getService(this, 2, closeIntent, pendingFlags);

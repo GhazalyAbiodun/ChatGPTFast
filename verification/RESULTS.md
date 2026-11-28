@@ -3,11 +3,11 @@
 Date: 2026-11-28
 
 APK: `ChatGPTFast.apk`
-SHA256: `62b93fb30a9199020cf4f5e4cfde165c04435640f4ef66eb36d7e8cc4937d770`
+SHA256: `9b2c3fb03fdb2bf1cdbb08c200dee21c5e0c3d96bb75606291b7778a8c0a055d`
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Static guards | 105/105 passed | `python3 tests/check_sources.py` |
+| Static guards | 108/108 passed | `python3 tests/check_sources.py` |
 | Signed APK build | passed | `bash build.sh`; `apksigner verify --verbose` succeeded |
 | Package identity | passed | `aapt2 dump badging`: `package: name='com.chatgpt.fast' versionCode='1' versionName='1.0'` |
 | Visible label | passed | `aapt2 dump badging`: `application-label:'ChatGPT'` |

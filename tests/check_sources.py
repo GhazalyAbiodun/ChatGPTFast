@@ -24,6 +24,9 @@ OFFICIAL_BLACK_SVG = os.path.join(WORK, "assets/chatgpt-logo-black.svg")
 OFFICIAL_MARK = os.path.join(WORK, "assets/chatgpt-mark-official.png")
 OFFICIAL_DARK_MARK = os.path.join(WORK, "assets/chatgpt-mark-dark.png")
 OFFICIAL_WHITE_MARK = os.path.join(WORK, "assets/chatgpt-mark-official.png")
+VERIFY_DIR = os.path.join(WORK, "verification")
+COLORS = os.path.join(WORK, "res/values/colors.xml")
+README = os.path.join(WORK, "README.md")
 
 
 def read(path):
@@ -40,6 +43,11 @@ overlay_service = read(OVERLAY_SERVICE)
 overlay_state = read(OVERLAY_STATE)
 manifest = read(MANIFEST)
 build = read(BUILD)
+colors = read(COLORS)
+readme = read(README)
+verification_text = "\n".join(
+    read(os.path.join(VERIFY_DIR, name))
+    for name in sorted(os.listdir(VERIFY_DIR)) if name.endswith(".py"))
 
 checks = []
 
@@ -145,7 +153,22 @@ add("no_template_identity",
     all(not any(token in text for token in (
             "Claude", "claude", "Bybit", "bybit", "TradingView", "tradingview",
             "chart", "Chart", "rewardful.com", "10A37F", "#D97757", "#F7A60F"))
-        for text in (main, service, overlay_service, overlay_state, manifest, build)))
+        for text in (main, service, overlay_service, overlay_state, manifest, build,
+                     colors, readme, verification_text)))
+
+add("controls_visible_on_dark_background",
+    "BRAND_COLOR = Color.rgb(19, 23, 34)" in main
+    and "BRAND_COLOR = Color.rgb(19, 23, 34)" in overlay_service
+    and "setTextColor(Color.WHITE)" in main
+    and "#FFFFFFFF" in read(REFRESH_ICON)
+    and "R.drawable.chatgpt_mark_white" in overlay_service)
+add("verification_uses_real_package",
+    "com.chatgpt.app" not in verification_text
+    and "com\\.chatgpt\\.app" not in verification_text
+    and verification_text.count("com.chatgpt.fast") >= 3)
+add("verification_checks_real_snapshot_log",
+    "snapshot applied for " in verification_text
+    and "overlay snapshot applied" not in verification_text)
 
 # Last-page restore and state ------------------------------------------------
 add("state_saved",
@@ -434,9 +457,15 @@ add("overlay_fullscreen_transition_zero",
     "FLAG_ACTIVITY_NO_ANIMATION" in overlay_service)
 add("main_task_transition_zero", "overridePendingTransition(0, 0)" in main)
 add("splash_animation_instant", "setDuration(0)" in main)
-add("overlay_notification_fullscreen_transition_zero",
-    re.search(r"full\.setFlags\([^;]*FLAG_ACTIVITY_NO_ANIMATION[^;]*\);", overlay_service)
-    is not None)
+notification_body = body(overlay_service, "private void startForegroundNotification()")
+add("overlay_notification_fullscreen_closes_overlay",
+    'ACTION_EXPAND = "com.chatgpt.fast.EXPAND_OVERLAY"' in overlay_service
+    and bool(re.search(
+        r'ACTION_EXPAND\.equals\(intent\.getAction\(\)\)[\s\S]*?expandToFullScreen\(\)',
+        overlay_service))
+    and "expandIntent.setAction(ACTION_EXPAND)" in notification_body
+    and "PendingIntent.getService(" in notification_body
+    and "Intent full = new Intent(this, MainActivity.class)" not in notification_body)
 
 # Manual refresh and official logo -------------------------------------------
 main_refresh = body(main, "private void refreshPage()")
