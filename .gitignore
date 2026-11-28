@@ -1,0 +1,8 @@
+build/
+*.apk
+*.idsig
+toolchain/
+__pycache__/
+.signing-cache/
+.build.log
+signing/
